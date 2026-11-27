@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лист персонажа — D&D</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+:root{--bg:#11110f;--paper:#1b1a17;--paper2:#22201b;--line:#494034;--gold:#c7a46a;--gold2:#e4c58e;--ink:#f2eadc;--muted:#aaa08f}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.6 Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -15%,#51432d 0,#242018 30%,#11110f 72%);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+header{text-align:center;padding:54px 18px 34px;position:relative}
+.kicker{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+h1{font:600 clamp(38px,6vw,58px)/1 Cormorant Garamond,Georgia,serif;letter-spacing:.02em;margin:13px 0 10px}
+header p{color:var(--muted);max-width:510px;margin:auto;font-size:13px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;color:var(--gold);font:18px Cormorant Garamond,serif}
+.ornament:before,.ornament:after{content:"";height:1px;width:62px;background:linear-gradient(90deg,transparent,var(--gold))}
+.ornament:after{transform:rotate(180deg)}
+main{width:min(920px,calc(100% - 28px));margin:0 auto 70px;position:relative}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section{background:linear-gradient(145deg,#24211b,#191815);border:1px solid #554936;border-radius:4px;padding:22px;position:relative;box-shadow:0 15px 35px #0004}
+.section:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff0b;pointer-events:none}
+.section.full{grid-column:1/-1}
+.section h2{font:600 25px/1.1 Cormorant Garamond,Georgia,serif;color:var(--gold2);margin:0 0 19px;display:flex;align-items:center;gap:12px}
+.section h2 span{font:700 10px Manrope,sans-serif;letter-spacing:.14em;color:#88714c;border:1px solid #695638;padding:5px 7px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}.field.wide{grid-column:1/-1}
+label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#b9aa91;font-weight:700}
+input,textarea{width:100%;background:#12110f;border:1px solid #4a4134;border-radius:2px;color:var(--ink);padding:11px 12px;font:13px Manrope,sans-serif;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px #c7a46a18}
+input::placeholder,textarea::placeholder{color:#70685b}
+textarea{resize:vertical;min-height:85px}
+.image-upload{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:start}
+.upload-box{border:1px dashed #756143;background:#15130f;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;position:relative;overflow:hidden}
+.upload-box img{display:none;max-width:100%;max-height:300px;object-fit:contain}
+.upload-empty{color:var(--muted);font-size:12px}
+.upload-empty strong{display:block;color:var(--gold2);font:600 18px Cormorant Garamond,serif;margin-bottom:5px}
+.upload-actions{display:flex;flex-direction:column;gap:9px}
+.file-label,.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 15px;border:1px solid #806b48;background:#2a251c;color:var(--gold2);font:700 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.file-label:hover,.btn:hover{background:#3a3021;border-color:var(--gold)}
+input[type=file]{display:none}
+.image-note{font-size:11px;color:#8f8678;line-height:1.5}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:23px 0}
+.btn.primary{background:var(--gold);color:#17130d;border-color:var(--gold);padding:13px 22px}
+.btn.primary:hover{background:var(--gold2)}
+.btn.danger{border-color:#57433a;color:#c6a69a}
+.output{display:none;margin-top:24px}.output.show{display:block}
+.output-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.output-head h2{font:600 27px Cormorant Garamond,serif;color:var(--gold2);margin:0}
+.output textarea{min-height:340px;font:13px/1.7 ui-monospace,Consolas,monospace}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:9px}
+footer{text-align:center;color:#766d5e;font-size:10px;letter-spacing:.14em;padding:0 0 30px}
+@media(max-width:680px){header{padding-top:38px}.layout{grid-template-columns:1fr}.section.full{grid-column:auto}.image-upload{grid-template-columns:1fr 130px}.section{padding:18px}}
+@media(max-width:430px){.fields{grid-template-columns:1fr}.field.wide{grid-column:auto}.image-upload{grid-template-columns:1fr}.upload-box{min-height:150px}.upload-actions{flex-direction:row;flex-wrap:wrap}.output-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Dungeons & Dragons · Adventurer record</div>
+  <h1>Лист персонажа</h1>
+  <p>Заполни историю своего героя, опиши его внешность и сохрани всё в одном аккуратном листе.</p>
+  <div class="ornament">✧ ✦ ✧</div>
+</header>
+<main>
+<form id="sheet">
+<div class="layout">
+  <section class="section">
+    <h2><span>01</span> Основное</h2>
+    <div class="fields">
+      <div class="field"><label for="name">Имя персонажа</label><input id="name" placeholder="Имя героя"></div>
+      <div class="field"><label for="race">Раса</label><input id="race" placeholder="Человек, эльф..."></div>
+      <div class="field"><label for="class">Класс</label><input id="class" placeholder="Воин, плут, маг..."></div>
+      <div class="field"><label for="level">Уровень</label><input id="level" placeholder="Например, 1"></div>
+    </div>
+  </section>
+  <section class="section">
+    <h2><span>02</span> Характеристики</h2>
+    <div class="fields">
+      <div class="field"><label for="str">Сила</label><input id="str" placeholder="—"></div>
+      <div class="field"><label for="dex">Ловкость</label><input id="dex" placeholder="—"></div>
+      <div class="field"><label for="con">Телосложение</label><input id="con" placeholder="—"></div>
+      <div class="field"><label for="int">Интеллект</label><input id="int" placeholder="—"></div>
+      <div class="field"><label for="wis">Мудрость</label><input id="wis" placeholder="—"></div>
+      <div class="field"><label for="cha">Харизма</label><input id="cha" placeholder="—"></div>
+    </div>
+  </section>
+  <section class="section full">
+    <h2><span>03</span> Внешность</h2>
+    <div class="image-upload">
+      <div class="upload-box" id="dropzone">
+        <div class="upload-empty" id="uploadEmpty"><strong>✧ Портрет персонажа ✧</strong>Добавь изображение с устройства</div>
+        <img id="preview" alt="Предпросмотр внешности персонажа">
+      </div>
+      <div class="upload-actions">
+        <label class="file-label" for="portrait">Выбрать картинку</label>
+        <button class="btn danger" type="button" id="removeImage">Убрать картинку</button>
+        <div class="image-note">Изображение будет показано в листе. При копировании текста его нужно будет отправить отдельно.</div>
+        <input id="portrait" type="file" accept="image/*">
+      </div>
+    </div>
+    <div class="fields" style="margin-top:15px">
+      <div class="field wide"><label for="appearance">Описание внешности</label><textarea id="appearance" placeholder="Рост, телосложение, волосы, глаза, одежда и другие заметные детали..."></textarea></div>
+    </div>
+  </section>
+  <section class="section">
+    <h2><span>04</span> Снаряжение</h2>
+    <div class="fields">
+      <div class="field wide"><label for="weapons">Оружие и броня</label><textarea id="weapons" placeholder="Оружие, доспехи, щит..."></textarea></div>
+      <div class="field wide"><label for="items">Предметы и инвентарь</label><textarea id="items" placeholder="Вещи, инструменты, зелья..."></textarea></div>
+      <div class="field wide"><label for="money">Деньги</label><input id="money" placeholder="Например, 15 золотых"></div>
+    </div>
+  </section>
+  <section class="section">
+    <h2><span>05</span> Личность</h2>
+    <div class="fields">
+      <div class="field wide"><label for="personality">Характер</label><textarea id="personality" placeholder="Как ведёт себя персонаж?"></textarea></div>
+      <div class="field wide"><label for="backstory">Предыстория</label><textarea id="backstory" placeholder="Что произошло до начала приключения?"></textarea></div>
+      <div class="field wide"><label for="goals">Цели и мотивация</label><textarea id="goals" placeholder="Чего персонаж хочет добиться?"></textarea></div>
+      <div class="field wide"><label for="traits">Особенности и заметки</label><textarea id="traits" placeholder="Привычки, страхи, связи и важные детали..."></textarea></div>
+    </div>
+  </section>
+</div>
+<div class="actions">
+  <button class="btn primary" type="button" id="make">Собрать лист</button>
+  <button class="btn" type="reset">Очистить всё</button>
+</div>
+</form>
+<section class="section output" id="output">
+  <div class="output-head"><h2>Готовый лист</h2><button class="btn primary" type="button" id="copy">Скопировать текст</button></div>
+  <textarea id="result" readonly aria-label="Готовый лист персонажа"></textarea>
+  <div class="hint" id="status">Изображение отображается выше; для отправки приложи его отдельно.</div>
+</section>
+</main>
+<footer>✦ &nbsp; MAY YOUR ADVENTURES BE LEGENDARY &nbsp; ✦</footer>
+<script>
+const groups=[
+ ["ОСНОВНОЕ",[["name","Имя"],["race","Раса"],["class","Класс"],["level","Уровень"]]],
+ ["ХАРАКТЕРИСТИКИ",[["str","Сила"],["dex","Ловкость"],["con","Телосложение"],["int","Интеллект"],["wis","Мудрость"],["cha","Харизма"]]],
+ ["ВНЕШНОСТЬ",[["appearance","Описание внешности"]]],
+ ["СНАРЯЖЕНИЕ",[["weapons","Оружие и броня"],["items","Предметы и инвентарь"],["money","Деньги"]]],
+ ["ЛИЧНОСТЬ",[["personality","Характер"],["backstory","Предыстория"],["goals","Цели и мотивация"],["traits","Особенности и заметки"]]]
+];
+const value=id=>document.getElementById(id).value.trim();
+let imageUrl=null;
+const fileInput=document.getElementById("portrait"),preview=document.getElementById("preview"),empty=document.getElementById("uploadEmpty");
+function clearImage(){imageUrl=null;preview.removeAttribute("src");preview.style.display="none";empty.style.display="block";fileInput.value=""}
+fileInput.addEventListener("change",()=>{
+ const file=fileInput.files&&fileInput.files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return;
+ if(imageUrl)URL.revokeObjectURL(imageUrl);
+ imageUrl=URL.createObjectURL(file);preview.src=imageUrl;preview.style.display="block";empty.style.display="none";
+});
+document.getElementById("removeImage").addEventListener("click",clearImage);
+document.getElementById("make").addEventListener("click",()=>{
+ const lines=["ЛИСТ ПЕРСОНАЖА D&D"];
+ groups.forEach(([heading,items])=>{lines.push("","══ "+heading+" ══");items.forEach(([id,label])=>lines.push(label+": "+(value(id)||"—")))});
+ lines.push("","Изображение: "+(imageUrl?"добавлено на странице (отправить отдельным файлом)":"не добавлено"));
+ document.getElementById("result").value=lines.join("\n");
+ document.getElementById("output").classList.add("show");
+ document.getElementById("output").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("copy").addEventListener("click",async()=>{
+ const result=document.getElementById("result");
+ try{await navigator.clipboard.writeText(result.value)}catch(e){result.focus();result.select();document.execCommand("copy")}
+ document.getElementById("status").textContent="Текст листа скопирован. Изображение нужно приложить отдельно.";
+});
+document.getElementById("sheet").addEventListener("reset",()=>{
+ document.getElementById("output").classList.remove("show");clearImage();
+});
+</script>
+</body>
+</html>
